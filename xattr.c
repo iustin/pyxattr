@@ -86,6 +86,8 @@
  * with this, so it seems worth doing.
 */
 #define ESTIMATE_ATTR_SIZE 1024
+/* Maximum number of buffer growths when reading a value or list. */
+#define MAX_GET_RETRIES 16
 
 typedef enum {T_FD, T_PATH, T_LINK} target_e;
 
@@ -361,27 +363,52 @@ static ssize_t _generic_get(buf_getter getter, target_t *tgt,
     }
   }
   // Try to get the value, while increasing the buffer if too small.
+  int retries = 0;
   while((res = getter(tgt, name, *buffer, *size)) == -1) {
-    if(errno == ERANGE) {
-      ssize_t realloc_size_s = getter(tgt, name, NULL, 0);
-      /* ERANGE + proper size _should_ not fail, but... */
-      if(realloc_size_s == -1) {
-        EXIT_IOERROR();
-      }
-      size_t realloc_size = (size_t) realloc_size_s;
-      char *tmp_buf;
-      if((tmp_buf = PyMem_Realloc(*buffer, realloc_size)) == NULL) {
-        PyErr_NoMemory();
-        return -1;
-      }
-      *buffer = tmp_buf;
-      *size = realloc_size;
-      continue;
-    } else {
-      /* else we're dealing with a different error, which we
-         don't know how to handle nicely, so we return */
+    if(errno != ERANGE) {
+      /* A different error, which we don't know how to handle nicely,
+         so we return. */
       EXIT_IOERROR();
     }
+    /* The value can change size concurrently (another process setting
+       it), so bound the number of attempts. */
+    if(++retries > MAX_GET_RETRIES) {
+      errno = ERANGE;
+      EXIT_IOERROR();
+    }
+    /* Size query only: with a NULL buffer and size 0, the getter
+       returns the current length of the value/list without copying
+       anything. The actual read is retried in the loop condition. */
+    ssize_t new_size_s = getter(tgt, name, NULL, 0);
+    if(new_size_s == -1) {
+      EXIT_IOERROR();
+    }
+    size_t new_size = (size_t) new_size_s;
+    /* Only ever grow the buffer: to the reported size, but at least
+       double the current one. Never shrinking means the size passed to
+       the getter is never zero (which would turn the call into a size
+       query), and doubling guarantees progress even if the reported
+       size is stale. */
+    if(*size > PY_SSIZE_T_MAX / 2) {
+      PyErr_NoMemory();
+      return -1;
+    }
+    if(new_size < *size * 2) {
+      new_size = *size * 2;
+    }
+    char *tmp_buf;
+    if((tmp_buf = PyMem_Realloc(*buffer, new_size)) == NULL) {
+      PyErr_NoMemory();
+      return -1;
+    }
+    *buffer = tmp_buf;
+    *size = new_size;
+  }
+  /* Defensive: never trust a result larger than the buffer. */
+  if((size_t) res > *size) {
+    PyErr_SetString(PyExc_SystemError,
+                    "xattr: syscall returned more data than the buffer size");
+    return -1;
   }
   return res;
 #undef EXIT_IOERROR
