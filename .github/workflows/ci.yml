@@ -110,7 +110,7 @@ jobs:
         run: python -m pytest tests
 
       - name: Upload coverage to Codecov
-        uses: codecov/codecov-action@v7
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           #files: ./coverage1.xml,./coverage2.xml
           #directory: ./coverage/reports/
