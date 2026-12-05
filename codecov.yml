@@ -1,0 +1,15 @@
+coverage:
+  status:
+    project:
+      default:
+        # Compared to the base commit ("auto" target), but allow a drop of
+        # up to 1% (about 5 lines): changes in the CI runner image or
+        # compiler, or deleting covered code, can shift the ratio a little
+        # without being a real regression.
+        threshold: 1%
+    patch:
+      default:
+        # A fixed target instead of the default ("auto", i.e. the project
+        # coverage at the base commit), so that one or two uncovered lines
+        # in an otherwise well-tested change don't fail the check.
+        target: 85%
