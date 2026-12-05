@@ -76,8 +76,10 @@ jobs:
       - name: Cache pip
         uses: actions/cache@v6
         with:
-          # This path is specific to Ubuntu
-          path: ~/.cache/pip
+          # pip's default cache directory on Linux and on macOS
+          path: |
+            ~/.cache/pip
+            ~/Library/Caches/pip
           # Look to see if there is a cache hit for the corresponding requirements file
           key: v2-pip-${{ runner.os }}-${{ matrix.python-version }}
           restore-keys: |
