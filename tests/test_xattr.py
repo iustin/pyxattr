@@ -492,3 +492,19 @@ def test_wrong_call(call):
 def test_wrong_argument_type(call, args):
     with pytest.raises(TypeError):
         call(object(), *args)
+
+@pytest.mark.parametrize(
+    "call, args", [(xattr.get, [USER_ATTR]),
+                   (xattr.getxattr, [USER_ATTR]),
+                   (xattr.get_all, []),
+                   (xattr.list, []),
+                   (xattr.listxattr, []),
+                   (xattr.set, [USER_ATTR, USER_VAL]),
+                   (xattr.setxattr, [USER_ATTR, USER_VAL]),
+                   (xattr.remove, [USER_ATTR]),
+                   (xattr.removexattr, [USER_ATTR])])
+def test_missing_item(testdir, call, args):
+    missing = os.path.join(testdir, "no-such-file")
+    with pytest.raises(EnvironmentError) as excinfo:
+        call(missing, *args)
+    assert excinfo.value.errno == errno.ENOENT
