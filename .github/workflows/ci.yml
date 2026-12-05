@@ -26,9 +26,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        os: [ubuntu-22.04]
+        os: [ubuntu-24.04]
         python-version:
-          - "3.7"
           - "3.8"
           - "3.9"
           - "3.10"
@@ -41,37 +40,41 @@ jobs:
           - "pypy-3.9"
           - "pypy-3.10"
         include:
-          # Python < 3.10 is not available on macOS 14
-          - os: macos-14
+          # Python 3.7 is not built for Ubuntu 24.04, so test it on
+          # 22.04 (which is deprecated and goes away in April 2027).
+          - os: ubuntu-22.04
+            python-version: "3.7"
+          # macOS (Apple Silicon) runs a subset of the versions.
+          - os: macos-26
             python-version: "3.10"
-          - os: macos-14
+          - os: macos-26
             python-version: "3.11"
-          - os: macos-14
+          - os: macos-26
             python-version: "3.12"
-          - os: macos-14
+          - os: macos-26
             python-version: "3.13"
-          - os: macos-14
+          - os: macos-26
             python-version: "3.14"
-          - os: macos-14
+          - os: macos-26
             python-version: "pypy-3.8"
-          - os: macos-14
+          - os: macos-26
             python-version: "pypy-3.9"
-          - os: macos-14
+          - os: macos-26
             python-version: "pypy-3.10"
       fail-fast: false
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
           allow-prereleases: true
 
       - name: Cache pip
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           # This path is specific to Ubuntu
           path: ~/.cache/pip
@@ -107,7 +110,7 @@ jobs:
         run: python -m pytest tests
 
       - name: Upload coverage to Codecov
-        uses: codecov/codecov-action@v4
+        uses: codecov/codecov-action@v7
         with:
           #files: ./coverage1.xml,./coverage2.xml
           #directory: ./coverage/reports/
