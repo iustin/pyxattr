@@ -1,4 +1,5 @@
 [build-system]
 # The project metadata and the C extension are defined in setup.py.
-requires = ["setuptools>=40.8.0"]
+# setuptools 77 is the first to support license_expression (PEP 639).
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
