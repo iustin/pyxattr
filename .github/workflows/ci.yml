@@ -35,15 +35,10 @@ jobs:
           - "3.12"
           - "3.13"
           - "3.14"
-          - "pypy-3.7"
-          - "pypy-3.8"
-          - "pypy-3.9"
+          - "3.15"
           - "pypy-3.10"
+          - "pypy-3.11"
         include:
-          # Python 3.7 is not built for Ubuntu 24.04, so test it on
-          # 22.04 (which is deprecated and goes away in April 2027).
-          - os: ubuntu-22.04
-            python-version: "3.7"
           # macOS (Apple Silicon) runs a subset of the versions.
           - os: macos-26
             python-version: "3.10"
@@ -56,11 +51,11 @@ jobs:
           - os: macos-26
             python-version: "3.14"
           - os: macos-26
-            python-version: "pypy-3.8"
-          - os: macos-26
-            python-version: "pypy-3.9"
+            python-version: "3.15"
           - os: macos-26
             python-version: "pypy-3.10"
+          - os: macos-26
+            python-version: "pypy-3.11"
       fail-fast: false
 
     steps:
