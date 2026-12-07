@@ -9,7 +9,7 @@ include doc/news.md
 include doc/readme.md
 include doc/contributing.md
 include doc/security.md
-include setup.cfg
+include pyproject.toml
 include tests/test_xattr.py
 include tests/unterminated_list.c
 include tests/__init__.py

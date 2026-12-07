@@ -5,6 +5,12 @@
 * Python 3.7 is no longer supported, the minimum version is now 3.8
   (for 3.7, use the 0.8.x releases). Python 3.15 and PyPy 3.11 are now
   tested, while PyPy 3.7 to 3.9 no longer are.
+* Packaging: add a `pyproject.toml`, so that pip and distribution
+  tools (e.g. Debian's pybuild) use the standard build interface instead
+  of the deprecated `setup.py install`. The license is now given as the
+  SPDX expression `LGPL-2.1-or-later` instead of the deprecated license
+  classifier, and the obsolete distutils fallback and `bdist_rpm`
+  settings are gone.
 * Fix a memory leak in `get_all` and `list`: when listing the
   attributes failed (e.g. on a missing file, a dangling symlink or a
   permission error), the buffer for the attribute names (at least 1 KiB)

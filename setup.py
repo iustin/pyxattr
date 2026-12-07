@@ -1,10 +1,6 @@
 #!/usr/bin/env python3
 
-import platform
-try:
-  from setuptools import setup, Extension
-except ImportError:
-  from distutils.core import setup, Extension
+from setuptools import setup, Extension
 
 long_desc = """This is a C extension module for Python which
 implements extended attributes manipulation. It is a wrapper on top
@@ -26,7 +22,7 @@ setup(name = "pyxattr",
       author_email = author_email,
       url = "https://pyxattr.k1024.org/",
       download_url = "https://pyxattr.k1024.org/downloads/",
-      license = "LGPL",
+      license = "LGPL-2.1-or-later",
       ext_modules = [Extension("xattr", ["xattr.c"],
                                libraries=libraries,
                                define_macros=macros,
@@ -40,7 +36,6 @@ setup(name = "pyxattr",
       classifiers = [
         "Development Status :: 5 - Production/Stable",
         "Intended Audience :: Developers",
-        "License :: OSI Approved :: GNU Lesser General Public License v2 or later (LGPLv2+)",
         "Programming Language :: Python :: 3 :: Only",
         "Programming Language :: Python :: 3.8",
         "Programming Language :: Python :: 3.9",

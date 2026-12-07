@@ -1,0 +1,4 @@
+[build-system]
+# The project metadata and the C extension are defined in setup.py.
+requires = ["setuptools>=40.8.0"]
+build-backend = "setuptools.build_meta"
