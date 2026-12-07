@@ -30,7 +30,7 @@
 
 #define ITEM_DOC \
     ":param item: a string representing a file-name, a file-like\n" \
-    "    object, a file descriptor, or (in Python 3.6+) a path-like\n" \
+    "    object, a file descriptor, or a path-like\n" \
     "    object; this represents the file on which to act\n"
 
 #define NOFOLLOW_DOC \
@@ -79,7 +79,7 @@
     ".. versionchanged:: 0.5.1\n" \
     "   The namespace argument, if passed, cannot be None anymore; to\n" \
     "   explicitly specify an empty namespace, pass an empty\n" \
-    "   string (byte string under Python 3)."
+    "   byte string."
 
 #define DOCTEST_SETUP \
     ".. code-block:: python\n\n" \
@@ -1247,8 +1247,8 @@ static char __xattr_doc__[] = \
     "     mean an error in the xattr module itself)\n"
     "   - ``ENOSPC`` and ``EDQUOT`` are documented as meaning out of disk\n"
     "     space or out of disk space because of quota limits\n"
-    ".. note:: Under Python 3, the namespace argument is a byte string,\n"
-    "   not a unicode string, and all return values are bytes, not strings.\n"
+    ".. note:: The namespace argument is a byte string, not a (unicode)\n"
+    "   string, and all return values are bytes, not strings.\n"
     "\n"
     ;
 
