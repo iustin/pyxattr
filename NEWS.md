@@ -18,6 +18,10 @@
   the system can add to every new file (e.g. SELinux labels or default
   ACLs), so the test suite no longer needs `TEST_IGNORE_XATTRS` for
   them (issue #34).
+* Documentation: the README example now uses the current functions
+  and shows that names and values are returned as bytes, and the
+  remaining Python 2 era wording is gone from the docstrings (issue
+  #40).
 * Fix a memory leak in `get_all` and `list`: when listing the
   attributes failed (e.g. on a missing file, a dangling symlink or a
   permission error), the buffer for the attribute names (at least 1 KiB)

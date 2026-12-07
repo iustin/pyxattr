@@ -59,14 +59,22 @@ For reporting security vulnerabilities, please see `SECURITY.md`.
 ## Basic example
 
     >>> import xattr
-    >>> xattr.listxattr("file.txt")
-    ['user.mime_type']
-    >>> xattr.getxattr("file.txt", "user.mime_type")
-    'text/plain'
-    >>> xattr.setxattr("file.txt", "user.comment", "Simple text file")
-    >>> xattr.listxattr("file.txt")
-    ['user.mime_type', 'user.comment']
-    >>> xattr.removexattr ("file.txt", "user.comment")
+    >>> xattr.list("file.txt")
+    [b'user.mime_type']
+    >>> xattr.get("file.txt", "user.mime_type")
+    b'text/plain'
+    >>> xattr.set("file.txt", "user.comment", "Simple text file")
+    >>> xattr.list("file.txt")
+    [b'user.mime_type', b'user.comment']
+    >>> xattr.get_all("file.txt", namespace=xattr.NS_USER)
+    [(b'mime_type', b'text/plain'), (b'comment', b'Simple text file')]
+    >>> xattr.remove("file.txt", "user.comment")
+
+Attribute names and values are always returned as `bytes`. When passing
+them in, you can use either `bytes` or `str` (which is encoded as
+UTF-8), so comparisons with returned values need `bytes`, e.g.
+`b"text/plain"`. The older `listxattr`, `getxattr`, `setxattr` and
+`removexattr` functions still work, but are deprecated.
 
 ## License
 
