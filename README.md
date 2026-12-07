@@ -26,9 +26,9 @@ support me on [ko-fi](https://ko-fi.com/iustin).
 
 ## Requirements
 
-The current supported Python versions are 3.8+ (tested up to 3.15), or
-PyPy versions 3.10+ (tested up to 3.11). For Python 3.7, use pyxattr
-0.8.x.
+The current supported Python versions are 3.9+ (tested up to 3.15), or
+PyPy versions 3.10+ (tested up to 3.11). For Python 3.7 and 3.8, use
+pyxattr 0.8.x.
 
 The library has been written and tested on Linux, kernel v2.4 or
 later, with XFS and ext2/ext3/ext4 file systems, and MacOS recent
