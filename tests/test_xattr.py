@@ -573,10 +573,15 @@ with open(fname) as f:
 
 # Fake list lengths: the shortest one, and ones that exactly fill the
 # initial read buffer (1024) and the buffer after one doubling (2048).
+# The terminated cases check that a well-formed list which fills the
+# buffer is still read correctly.
 @pytest.mark.skipif(not sys.platform.startswith("linux"),
                     reason="needs LD_PRELOAD")
-@pytest.mark.parametrize("list_len", [0, 1024, 2048])
-def test_unterminated_name_list(testdir, list_len):
+@pytest.mark.parametrize("list_len,terminated", [
+    (0, False), (1024, False), (2048, False),
+    (1024, True), (2048, True),
+])
+def test_unterminated_name_list(testdir, list_len, terminated):
     """A name list without a final NUL must not be read past its end.
 
     The kernel passes through what a filesystem returns, and some
@@ -597,6 +602,10 @@ def test_unterminated_name_list(testdir, list_len):
         p for p in [os.path.dirname(xattr.__file__), env.get("PYTHONPATH")]
         if p)
     env["PYXATTR_FAKE_LIST_LEN"] = str(list_len)
+    if terminated:
+        env["PYXATTR_FAKE_LIST_TERMINATED"] = "1"
+    else:
+        env.pop("PYXATTR_FAKE_LIST_TERMINATED", None)
     # Python's debug allocator catches writes past the buffer end
     # (ignored on PyPy).
     env["PYTHONMALLOC"] = "debug"
@@ -616,7 +625,10 @@ def test_unterminated_name_list(testdir, list_len):
         assert all(p.startswith(b"user.p") and p.strip(b"p") == b"user."
                    for p in padding)
         if list_len:
-            assert sum(len(n) + 1 for n in names) - 1 == list_len
+            # Each name takes one more byte for its NUL, except an
+            # unterminated last one.
+            total = sum(len(n) + 1 for n in names)
+            assert total - (0 if terminated else 1) == list_len
     # get_all skips the names that don't exist (ENODATA).
     assert lists[4] == [(b"user.a", b"1"), (b"user.b", b"2")]
     assert user_list[:2] == [b"a", b"c"] and user_list[-1] == b"b"
