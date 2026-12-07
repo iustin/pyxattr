@@ -4,7 +4,9 @@
  * or malicious filesystem (e.g. a 9p server) could.
  *
  * The list is "user.a", "user.c", optional "user.ppp..." padding
- * names, and finally "user.b" without a NUL. The padding brings the
+ * names, and finally "user.b" without a NUL (or with one, if
+ * $PYXATTR_FAKE_LIST_TERMINATED is set, to test the normal
+ * well-formed case at the same lengths). The padding brings the
  * list to the length given in $PYXATTR_FAKE_LIST_LEN (if set), so that
  * the test can make the list exactly fill the caller's buffer. The
  * rest of the caller's buffer is filled with 'X', so that a reader
@@ -24,12 +26,14 @@ static size_t fake_len;
 
 static void build(void) {
     static const char head[] = "user.a\0user.c";  /* plus implicit NUL */
-    static const char tail[] = "user.b";          /* NUL not copied */
-    size_t pos = 0, target = 0, rest;
+    static const char tail[] = "user.b";
+    size_t pos = 0, target = 0, rest, tail_len = strlen(tail);
     const char *env = getenv("PYXATTR_FAKE_LIST_LEN");
 
     if (fake_len != 0)
         return;
+    if (getenv("PYXATTR_FAKE_LIST_TERMINATED") != NULL)
+        tail_len += 1;  /* also copy the NUL */
     if (env != NULL)
         target = strtoul(env, NULL, 10);
     memcpy(fake_list, head, sizeof(head));
@@ -37,7 +41,7 @@ static void build(void) {
     /* Each padding name is "user." + at least one 'p' + NUL. */
     if (target > MAX_LEN)
         target = MAX_LEN;
-    rest = target > pos + strlen(tail) ? target - pos - strlen(tail) : 0;
+    rest = target > pos + tail_len ? target - pos - tail_len : 0;
     while (rest >= 7) {
         size_t chunk = rest > MAX_NAME ? MAX_NAME : rest;
         if (rest - chunk > 0 && rest - chunk < 7)
@@ -48,8 +52,8 @@ static void build(void) {
         pos += chunk;
         rest -= chunk;
     }
-    memcpy(fake_list + pos, tail, strlen(tail));
-    fake_len = pos + strlen(tail);
+    memcpy(fake_list + pos, tail, tail_len);
+    fake_len = pos + tail_len;
 }
 
 static ssize_t fake(char *list, size_t size) {

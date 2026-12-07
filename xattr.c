@@ -421,8 +421,9 @@ static ssize_t _generic_get(buf_getter getter, target_t *tgt,
 }
 
 /* Lists the attribute names of an item, like _generic_get with
- * _list_obj, but also guarantees that the buffer holds a NUL right
- * after the returned data.
+ * _list_obj, but also guarantees that the returned data is
+ * NUL-terminated: either its last byte is a NUL, or the buffer holds
+ * one right after it.
  *
  * The list returned by the kernel should be a sequence of
  * NUL-terminated names, but the kernel passes through what the
@@ -438,6 +439,10 @@ static ssize_t _list_names(target_t *tgt, char **buffer, size_t *size,
                            int *io_errno) {
   ssize_t res = _generic_get(_list_obj, tgt, NULL, buffer, size, io_errno);
   if(res < 0) {
+    return res;
+  }
+  if(res > 0 && (*buffer)[res - 1] == '\0') {
+    /* Well-formed list, the last name is already terminated. */
     return res;
   }
   if((size_t) res == *size) {
