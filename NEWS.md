@@ -11,6 +11,9 @@
   SPDX expression `LGPL-2.1-or-later` (PEP 639, which needs setuptools
   77 or later to build) instead of the deprecated license classifier,
   and the obsolete distutils fallback and `bdist_rpm` settings are gone.
+* Documentation: use real Python type names in the docstrings
+  (e.g. `bool` instead of `boolean`), which removes the Sphinx warnings
+  in nitpicky mode (issue #27), and enable that mode by default.
 * Fix a memory leak in `get_all` and `list`: when listing the
   attributes failed (e.g. on a missing file, a dangling symlink or a
   permission error), the buffer for the attribute names (at least 1 KiB)

@@ -38,7 +38,7 @@
     "    the file name given is a symbolic link, the\n" \
     "    function will operate on the symbolic link itself instead\n" \
     "    of its target; defaults to false\n" \
-    ":type nofollow: boolean, optional\n" \
+    ":type nofollow: bool\n" \
 
 #define NS_DOC \
     ":param namespace: if given, the attribute must not contain the\n" \
@@ -46,22 +46,26 @@
     ":type namespace: bytes\n"
 
 #define NAME_GET_DOC \
-    ":param string name: the attribute whose value to retrieve;\n" \
-    "    usually in the form of ``system.posix_acl`` or ``user.mime_type``\n"
+    ":param name: the attribute whose value to retrieve;\n" \
+    "    usually in the form of ``system.posix_acl`` or ``user.mime_type``\n" \
+    ":type name: str or bytes\n"
 
 #define NAME_SET_DOC \
-    ":param string name: the attribute whose value to set;\n" \
-    "    usually in the form of ``system.posix_acl`` or ``user.mime_type``\n"
+    ":param name: the attribute whose value to set;\n" \
+    "    usually in the form of ``system.posix_acl`` or ``user.mime_type``\n" \
+    ":type name: str or bytes\n"
 
 #define NAME_REMOVE_DOC \
-    ":param string name: the attribute to remove;\n" \
+    ":param name: the attribute to remove;\n" \
     "    usually in the form of ``system.posix_acl`` or \n" \
-    "    ``user.mime_type``\n"
+    "    ``user.mime_type``\n" \
+    ":type name: str or bytes\n"
 
 #define VALUE_DOC \
-    ":param string value: possibly with embedded NULLs; note that there\n" \
+    ":param value: possibly with embedded NULLs; note that there\n" \
     "    are restrictions regarding the size of the value, for\n" \
     "    example, for ext2/ext3, maximum size is the block size\n" \
+    ":type value: str or bytes\n" \
 
 #define FLAGS_DOC \
     ":param flags: if 0 or omitted the attribute will be\n" \
@@ -69,7 +73,7 @@
     "    will be created, giving an error if it already exists;\n" \
     "    if :const:`XATTR_REPLACE`, the attribute will be replaced,\n" \
     "    giving an error if it doesn't exist;\n" \
-    ":type flags: integer\n"
+    ":type flags: int\n"
 
 #define NS_CHANGED_DOC \
     ".. versionchanged:: 0.5.1\n" \
@@ -629,7 +633,7 @@ static char __get_all_doc__[] =
     ":keyword namespace: an optional namespace for filtering the\n"
     "   attributes; for example, querying all user attributes can be\n"
     "   accomplished by passing namespace=:const:`NS_USER`\n"
-    ":type namespace: string\n"
+    ":type namespace: bytes\n"
     NOFOLLOW_DOC
     ":return: list of tuples (name, value); note that if a namespace\n"
     "   argument was passed, it (and the separator) will be stripped from\n"
