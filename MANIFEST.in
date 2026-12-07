@@ -11,5 +11,6 @@ include doc/contributing.md
 include doc/security.md
 include setup.cfg
 include tests/test_xattr.py
+include tests/unterminated_list.c
 include tests/__init__.py
 include xattr.c
