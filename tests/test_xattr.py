@@ -17,7 +17,13 @@ import sysconfig
 import xattr
 from xattr import NS_USER, XATTR_CREATE, XATTR_REPLACE
 
-NAMESPACE = os.environ.get("NAMESPACE", NS_USER)
+NAMESPACE = os.environ.get("NAMESPACE")
+NAMESPACE = NAMESPACE.encode() if NAMESPACE else NS_USER
+# The tests only ever set attributes in this namespace. Attributes in
+# other namespaces can be added by the system to every new file (e.g.
+# security.selinux, or system.posix_acl_access under a default ACL), so
+# the checks below ignore them.
+NS_PREFIX = NAMESPACE + b"."
 
 EMPTY_NS = bytes()
 
@@ -46,22 +52,30 @@ LARGE_VAL = LARGE_VAL.encode()
 
 # Helper functions
 
+def is_ignored(name):
+    """Whether a full attribute name should be ignored by the checks.
+
+    These are the names outside the namespace under test, and the ones
+    listed in TEST_IGNORE_XATTRS.
+    """
+    if isinstance(name, str):
+        name = name.encode()
+    return not name.startswith(NS_PREFIX) or name in TEST_IGNORE_XATTRS
+
 def ignore_tuples(attrs):
     """Remove ignored attributes from the output of xattr.get_all."""
-    return [attr for attr in attrs
-            if attr[0] not in TEST_IGNORE_XATTRS]
+    return [attr for attr in attrs if not is_ignored(attr[0])]
 
 def ignore(attrs):
     """Remove ignored attributes from the output of xattr.list"""
-    return [attr for attr in attrs
-            if attr not in TEST_IGNORE_XATTRS]
+    return [attr for attr in attrs if not is_ignored(attr)]
 
 def lists_equal(attrs, value):
-    """Helper to check list equivalence, skipping TEST_IGNORE_XATTRS."""
+    """Helper to check list equivalence, skipping ignored attributes."""
     assert ignore(attrs) == value
 
 def tuples_equal(attrs, value):
-    """Helper to check list equivalence, skipping TEST_IGNORE_XATTRS."""
+    """Helper to check list equivalence, skipping ignored attributes."""
     assert ignore_tuples(attrs) == value
 
 # Fixtures and helpers

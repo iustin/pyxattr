@@ -14,6 +14,10 @@
 * Documentation: use real Python type names in the docstrings
   (e.g. `bool` instead of `boolean`), which removes the Sphinx warnings
   in nitpicky mode (issue #27), and enable that mode by default.
+* Tests: ignore attributes outside the namespace under test, which
+  the system can add to every new file (e.g. SELinux labels or default
+  ACLs), so the test suite no longer needs `TEST_IGNORE_XATTRS` for
+  them (issue #34).
 * Fix a memory leak in `get_all` and `list`: when listing the
   attributes failed (e.g. on a missing file, a dangling symlink or a
   permission error), the buffer for the attribute names (at least 1 KiB)
