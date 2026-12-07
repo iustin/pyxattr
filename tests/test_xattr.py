@@ -1,6 +1,7 @@
 #
 #
 
+import ast
 import sys
 import tempfile
 import os
@@ -10,6 +11,9 @@ import pathlib
 import platform
 import io
 import contextlib
+import shutil
+import subprocess
+import sysconfig
 
 import xattr
 from xattr import NS_USER, XATTR_CREATE, XATTR_REPLACE
@@ -550,3 +554,70 @@ def test_no_leak_on_missing_item(testdir, call, args, kwargs):
     # Measured noise is below 100 bytes in total; even a leaked
     # attribute-name copy (about 10 bytes per call) must show up.
     assert after - before < calls * 8
+
+UNTERMINATED_LIST_SCRIPT = """
+import sys, xattr
+fname = sys.argv[1]
+xattr.set(fname, "user.a", "1")
+xattr.set(fname, "user.b", "2")
+with open(fname) as f:
+    for result in [xattr.list(fname),
+                   xattr.list(fname, nofollow=True),
+                   xattr.list(f),
+                   xattr.listxattr(fname),
+                   xattr.get_all(fname),
+                   xattr.list(fname, namespace=xattr.NS_USER),
+                   xattr.get_all(f, namespace=xattr.NS_USER)]:
+        print(repr(result))
+"""
+
+# Fake list lengths: the shortest one, and ones that exactly fill the
+# initial read buffer (1024) and the buffer after one doubling (2048).
+@pytest.mark.skipif(not sys.platform.startswith("linux"),
+                    reason="needs LD_PRELOAD")
+@pytest.mark.parametrize("list_len", [0, 1024, 2048])
+def test_unterminated_name_list(testdir, list_len):
+    """A name list without a final NUL must not be read past its end.
+
+    The kernel passes through what a filesystem returns, and some
+    filesystems (e.g. 9p) don't check it, so the module must bound
+    its parsing by the returned length.
+    """
+    cc = (sysconfig.get_config_var("CC") or "cc").split()
+    if shutil.which(cc[0]) is None:
+        pytest.skip("no C compiler")
+    src = os.path.join(os.path.dirname(__file__), "unterminated_list.c")
+    shim = os.path.join(testdir, "unterminated_list.so")
+    subprocess.check_call(cc + ["-shared", "-fPIC", "-o", shim, src])
+    env = dict(os.environ)
+    # Keep any existing preload (e.g. a sanitizer runtime) first.
+    env["LD_PRELOAD"] = " ".join(p for p in [env.get("LD_PRELOAD"), shim]
+                                 if p)
+    env["PYTHONPATH"] = os.pathsep.join(
+        p for p in [os.path.dirname(xattr.__file__), env.get("PYTHONPATH")]
+        if p)
+    env["PYXATTR_FAKE_LIST_LEN"] = str(list_len)
+    # Python's debug allocator catches writes past the buffer end
+    # (ignored on PyPy).
+    env["PYTHONMALLOC"] = "debug"
+    with get_file_name(testdir) as fname:
+        out = subprocess.run(
+            [sys.executable, "-c", UNTERMINATED_LIST_SCRIPT, fname],
+            env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+            universal_newlines=True)
+    assert out.returncode == 0, out.stdout + out.stderr
+    results = [ast.literal_eval(line) for line in out.stdout.splitlines()]
+    *lists, user_list, user_values = results
+    for names in lists[:4]:
+        # "user.c" is never set, so it's only there if the shim is active.
+        assert names[:2] == [b"user.a", b"user.c"]
+        assert names[-1] == b"user.b"
+        padding = names[2:-1]
+        assert all(p.startswith(b"user.p") and p.strip(b"p") == b"user."
+                   for p in padding)
+        if list_len:
+            assert sum(len(n) + 1 for n in names) - 1 == list_len
+    # get_all skips the names that don't exist (ENODATA).
+    assert lists[4] == [(b"user.a", b"1"), (b"user.b", b"2")]
+    assert user_list[:2] == [b"a", b"c"] and user_list[-1] == b"b"
+    assert user_values == [(b"a", b"1"), (b"b", b"2")]

@@ -8,6 +8,13 @@
   was never freed. A long-running process calling these functions
   repeatedly on such paths would slowly grow its memory use. The
   deprecated `listxattr` was not affected.
+* Fix a heap buffer over-read in `list`, `get_all` and the deprecated
+  `listxattr`: if a filesystem returned an attribute name list whose
+  last name was not NUL-terminated (the kernel passes this through
+  unchecked for some filesystems, e.g. 9p), the names were read past
+  the end of the returned data, possibly past the end of the buffer,
+  and heap memory of the calling process could end up in the returned
+  names. The list is now always terminated after the returned data.
 
 ## Version 0.8.2
 

@@ -420,6 +420,41 @@ static ssize_t _generic_get(buf_getter getter, target_t *tgt,
 #undef EXIT_IOERROR
 }
 
+/* Lists the attribute names of an item, like _generic_get with
+ * _list_obj, but also guarantees that the buffer holds a NUL right
+ * after the returned data.
+ *
+ * The list returned by the kernel should be a sequence of
+ * NUL-terminated names, but the kernel passes through what the
+ * filesystem returns, and some filesystems (e.g. 9p) don't check it.
+ * With the extra NUL, walking the names with strlen() can never go
+ * past the returned data: an unterminated last name simply ends there.
+ */
+static ssize_t _list_names(target_t *tgt, char **buffer, size_t *size,
+                           int *io_errno)
+  CPYCHECKER_NEGATIVE_RESULT_SETS_EXCEPTION;
+
+static ssize_t _list_names(target_t *tgt, char **buffer, size_t *size,
+                           int *io_errno) {
+  ssize_t res = _generic_get(_list_obj, tgt, NULL, buffer, size, io_errno);
+  if(res < 0) {
+    return res;
+  }
+  if((size_t) res == *size) {
+    /* No room left for the terminator, grow by one byte. */
+    char *tmp_buf;
+    if(*size >= PY_SSIZE_T_MAX ||
+       (tmp_buf = PyMem_Realloc(*buffer, *size + 1)) == NULL) {
+      PyErr_NoMemory();
+      return -1;
+    }
+    *buffer = tmp_buf;
+    *size += 1;
+  }
+  (*buffer)[res] = '\0';
+  return res;
+}
+
 /*
    Checks if an attribute name matches an optional namespace.
 
@@ -631,8 +666,7 @@ get_all(PyObject *self, PyObject *args, PyObject *keywds)
 
     res = NULL;
     /* Compute first the list of attributes */
-    nlist = _generic_get(_list_obj, &tgt, NULL, &buf_list,
-                         &nalloc, &io_errno);
+    nlist = _list_names(&tgt, &buf_list, &nalloc, &io_errno);
     if (nlist == -1) {
       /* We can't handle any errors, and the Python error is already
          set, just bail out (but free the buffer, which _generic_get
@@ -1013,7 +1047,7 @@ pylistxattr(PyObject *self, PyObject *args)
     if(convert_obj(myarg, &tgt, nofollow) < 0)
         return NULL;
 
-    nret = _generic_get(_list_obj, &tgt, NULL, &buf, &nalloc, NULL);
+    nret = _list_names(&tgt, &buf, &nalloc, NULL);
     if (nret == -1) {
       mylist = NULL;
       goto free_buf;
@@ -1102,7 +1136,7 @@ xattr_list(PyObject *self, PyObject *args, PyObject *keywds)
     if(convert_obj(myarg, &tgt, nofollow) < 0) {
         goto free_arg;
     }
-    nret = _generic_get(_list_obj, &tgt, NULL, &buf, &nalloc, NULL);
+    nret = _list_names(&tgt, &buf, &nalloc, NULL);
     if (nret == -1) {
       goto free_buf;
     }
