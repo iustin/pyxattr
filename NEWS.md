@@ -2,9 +2,9 @@
 
 ## Unreleased
 
-* Python 3.7 is no longer supported, the minimum version is now 3.8
-  (for 3.7, use the 0.8.x releases). Python 3.15 and PyPy 3.11 are now
-  tested, while PyPy 3.7 to 3.9 no longer are.
+* Python 3.7 and 3.8 are no longer supported, the minimum version is
+  now 3.9 (for 3.7 and 3.8, use the 0.8.x releases). Python 3.15 and
+  PyPy 3.11 are now tested, while PyPy 3.7 to 3.9 no longer are.
 * Packaging: add a `pyproject.toml`, so that pip and distribution
   tools (e.g. Debian's pybuild) use the standard build interface instead
   of the deprecated `setup.py install`. The license is now given as the
