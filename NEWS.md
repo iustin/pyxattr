@@ -1,5 +1,14 @@
 # News
 
+## Unreleased
+
+* Fix a memory leak in `get_all` and `list`: when listing the
+  attributes failed (e.g. on a missing file, a dangling symlink or a
+  permission error), the buffer for the attribute names (at least 1 KiB)
+  was never freed. A long-running process calling these functions
+  repeatedly on such paths would slowly grow its memory use. The
+  deprecated `listxattr` was not affected.
+
 ## Version 0.8.2
 
 *Fri, 04 Dec 2026*

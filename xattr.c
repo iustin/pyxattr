@@ -635,8 +635,9 @@ get_all(PyObject *self, PyObject *args, PyObject *keywds)
                          &nalloc, &io_errno);
     if (nlist == -1) {
       /* We can't handle any errors, and the Python error is already
-         set, just bail out. */
-      goto free_tgt;
+         set, just bail out (but free the buffer, which _generic_get
+         leaves allocated even on failure). */
+      goto free_buf_list;
     }
 
     /* Create the list which will hold the result. */
@@ -685,8 +686,6 @@ get_all(PyObject *self, PyObject *args, PyObject *keywds)
 
  free_buf_list:
     PyMem_Free(buf_list);
-
- free_tgt:
     free_tgt(&tgt);
 
     /* Return the result */
@@ -1105,7 +1104,7 @@ xattr_list(PyObject *self, PyObject *args, PyObject *keywds)
     }
     nret = _generic_get(_list_obj, &tgt, NULL, &buf, &nalloc, NULL);
     if (nret == -1) {
-      goto free_tgt;
+      goto free_buf;
     }
 
     /* Compute the number of attributes in the list */
@@ -1137,9 +1136,8 @@ xattr_list(PyObject *self, PyObject *args, PyObject *keywds)
  free_buf:
     /* Free the buffer, now it is no longer needed */
     PyMem_Free(buf);
-
- free_tgt:
     free_tgt(&tgt);
+
  free_arg:
 
     /* Return the result */

@@ -508,3 +508,45 @@ def test_missing_item(testdir, call, args):
     with pytest.raises(EnvironmentError) as excinfo:
         call(missing, *args)
     assert excinfo.value.errno == errno.ENOENT
+
+@pytest.mark.parametrize(
+    "call, args, kwargs", [(xattr.get, [USER_ATTR], {}),
+                           (xattr.get, [USER_NN], {"namespace": NAMESPACE}),
+                           (xattr.getxattr, [USER_ATTR], {}),
+                           (xattr.get_all, [], {}),
+                           (xattr.list, [], {}),
+                           (xattr.listxattr, [], {})])
+def test_no_leak_on_missing_item(testdir, call, args, kwargs):
+    """Failed reads must not leak any of their buffers."""
+    # Not available on PyPy.
+    tracemalloc = pytest.importorskip("tracemalloc")
+    missing = os.path.join(testdir, "no-such-file")
+
+    def failing_calls(count):
+        # Plain try/except rather than pytest.raises, whose bookkeeping
+        # allocates memory on each call.
+        failures = 0
+        for _ in range(count):
+            try:
+                call(missing, *args, **kwargs)
+            except EnvironmentError:
+                failures += 1
+        assert failures == count
+
+    calls = 1000
+    was_tracing = tracemalloc.is_tracing()
+    if not was_tracing:
+        tracemalloc.start()
+    try:
+        # Warm up, so that one-time allocations (caches, free lists)
+        # don't count.
+        failing_calls(100)
+        before, _ = tracemalloc.get_traced_memory()
+        failing_calls(calls)
+        after, _ = tracemalloc.get_traced_memory()
+    finally:
+        if not was_tracing:
+            tracemalloc.stop()
+    # Measured noise is below 100 bytes in total; even a leaked
+    # attribute-name copy (about 10 bytes per call) must show up.
+    assert after - before < calls * 8
