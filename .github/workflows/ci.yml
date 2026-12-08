@@ -119,3 +119,18 @@ jobs:
 
       - name: Build documentation
         run: make doc
+
+  tests:
+    name: Tests
+    needs: [build]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check build and test matrix
+        env:
+          BUILD_RESULT: ${{ needs.build.result }}
+        run: |
+          if [ "$BUILD_RESULT" != "success" ]; then
+            echo "Build and test matrix did not succeed (result: $BUILD_RESULT)"
+            exit 1
+          fi
