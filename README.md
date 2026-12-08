@@ -7,16 +7,7 @@ operating systems.
 [![GitHub Workflow Status](https://img.shields.io/github/actions/workflow/status/iustin/pyxattr/ci.yml?branch=main)](https://github.com/iustin/pyxattr/actions/workflows/ci.yml)
 [![Codecov](https://img.shields.io/codecov/c/github/iustin/pyxattr)](https://codecov.io/gh/iustin/pyxattr)
 [![Read the Docs](https://img.shields.io/readthedocs/pyxattr)](https://pyxattr.readthedocs.io/en/latest/?badge=latest)
-[![GitHub issues](https://img.shields.io/github/issues/iustin/pyxattr)](https://github.com/iustin/pyxattr/issues)
-![GitHub tag (latest by date)](https://img.shields.io/github/v/tag/iustin/pyxattr)
-[![GitHub release (latest by date)](https://img.shields.io/github/v/release/iustin/pyxattr)](https://github.com/iustin/pyxattr/releases)
 [![PyPI](https://img.shields.io/pypi/v/pyxattr)](https://pypi.org/project/pyxattr/)
-![Debian package](https://img.shields.io/debian/v/python-pyxattr)
-![Ubuntu package](https://img.shields.io/ubuntu/v/python-pyxattr)
-![GitHub Release Date](https://img.shields.io/github/release-date/iustin/pyxattr)
-![GitHub commits since latest release](https://img.shields.io/github/commits-since/iustin/pyxattr/latest)
-![GitHub last commit](https://img.shields.io/github/last-commit/iustin/pyxattr)
-[![OpenSSF Best Practices](https://bestpractices.coreinfrastructure.org/projects/7236/badge)](https://bestpractices.coreinfrastructure.org/projects/7236)
 
 Downloads: go to <https://pyxattr.k1024.org/downloads/>. The source
 repository is at <https://github.com/iustin/pyxattr>.
@@ -43,7 +34,7 @@ the operating system/distribution, but should be something along the
 lines of `python3-devel` (RedHat), `python3-all-dev` (Debian), etc.
 
 Alternatively, you can install directly from pip after installing the
-above depedencies (C compiler, Python development libraries):
+above dependencies (C compiler, Python development libraries):
 
     pip install pyxattr
 
