@@ -11,6 +11,13 @@
   SPDX expression `LGPL-2.1-or-later` (PEP 639, which needs setuptools
   77 or later to build) instead of the deprecated license classifier,
   and the obsolete distutils fallback and `bdist_rpm` settings are gone.
+* Portability: use the Linux xattr functions on any OS based on GNU
+  libc (e.g. GNU/Hurd), not just Linux itself (PR #50, contributed by
+  Pino Toscano).
+* Documentation: switch the Markdown parser from the unmaintained
+  `recommonmark` to `myst-parser` (issue #43), and fix module
+  docstring examples so they pass `doctest` (now run in CI and via
+  `make module-doctest`).
 * Documentation: use real Python type names in the docstrings
   (e.g. `bool` instead of `boolean`), which removes the Sphinx warnings
   in nitpicky mode (issue #27), and enable that mode by default.

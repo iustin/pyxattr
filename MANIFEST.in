@@ -1,6 +1,8 @@
+include CONTRIBUTING.md
 include COPYING
 include NEWS.md
 include README.md
+include SECURITY.md
 include Makefile
 include doc/conf.py
 include doc/index.rst

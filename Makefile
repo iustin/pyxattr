@@ -10,7 +10,8 @@ FULLVER       = pyxattr-$(VERSION)
 DISTFILE      = $(FULLVER).tar.gz
 
 MODNAME = xattr.so
-RSTFILES = doc/index.rst doc/module.rst doc/news.md doc/readme.md doc/conf.py
+RSTFILES = doc/index.rst doc/module.rst doc/news.md doc/readme.md \
+           doc/contributing.md doc/security.md doc/conf.py
 PYVERS = 3.9 3.10 3.11 3.12 3.13 3.14 3.15
 REPS = 5
 
