@@ -1,6 +1,8 @@
 # News
 
-## Unreleased
+## Version 0.9.0
+
+*Wed, 09 Dec*
 
 * Python 3.7 and 3.8 are no longer supported, the minimum version is
   now 3.9 (for 3.7 and 3.8, use the 0.8.x releases). Python 3.15 and
