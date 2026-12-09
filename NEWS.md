@@ -10,10 +10,14 @@
   of the deprecated `setup.py install`. The license is now given as the
   SPDX expression `LGPL-2.1-or-later` (PEP 639, which needs setuptools
   77 or later to build) instead of the deprecated license classifier,
-  `make dist` now uses `python3 -m build --sdist --no-isolation`, and
-  the obsolete distutils fallback and `bdist_rpm` settings are gone. CI
-  also now tests with a debug build of Python and AddressSanitizer /
-  UndefinedBehaviorSanitizer.
+  `make dist` now uses `python3 -m build --sdist --no-isolation`,
+  `-Werror` is no longer hardcoded in `setup.py` (warnings are enforced
+  in CI instead), and the obsolete distutils fallback and `bdist_rpm`
+  settings are gone. CI also now tests with a debug build of Python and
+  AddressSanitizer / UndefinedBehaviorSanitizer.
+* Errors are now raised and documented as `OSError` instead of its old
+  aliases `IOError` and `EnvironmentError` (both have referred to
+  `OSError` since Python 3.3, so existing code is unaffected).
 * Portability: use the Linux xattr functions on any OS based on GNU
   libc (e.g. GNU/Hurd), not just Linux itself (PR #50, contributed by
   Pino Toscano).
