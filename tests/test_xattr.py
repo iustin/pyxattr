@@ -280,7 +280,7 @@ def test_mixed_access(testdir, gen):
 def test_replace_on_missing(subject, use_ns):
     item = subject[0]
     lists_equal(xattr.list(item), [])
-    with pytest.raises(EnvironmentError):
+    with pytest.raises(OSError):
         if use_ns:
             xattr.set(item, USER_NN, USER_VAL, flags=XATTR_REPLACE,
                       namespace=NAMESPACE)
@@ -295,7 +295,7 @@ def test_create_on_existing(subject, use_ns):
                   namespace=NAMESPACE)
     else:
         xattr.set(item, USER_ATTR, USER_VAL)
-    with pytest.raises(EnvironmentError):
+    with pytest.raises(OSError):
         if use_ns:
             xattr.set(item, USER_NN, USER_VAL,
                       flags=XATTR_CREATE, namespace=NAMESPACE)
@@ -305,7 +305,7 @@ def test_create_on_existing(subject, use_ns):
 def test_remove_on_missing(any_subject, use_ns):
     item, nofollow = any_subject
     lists_equal(xattr.list(item, nofollow=nofollow), [])
-    with pytest.raises(EnvironmentError):
+    with pytest.raises(OSError):
         if use_ns:
             xattr.remove(item, USER_NN, namespace=NAMESPACE,
                          nofollow=nofollow)
@@ -346,21 +346,21 @@ def test_set_get_remove(subject, use_ns):
 def test_replace_on_missing_deprecated(subject):
     item = subject[0]
     lists_equal(xattr.listxattr(item), [])
-    with pytest.raises(EnvironmentError):
+    with pytest.raises(OSError):
         xattr.setxattr(item, USER_ATTR, USER_VAL, XATTR_REPLACE)
 
 def test_create_on_existing_deprecated(subject):
     item = subject[0]
     lists_equal(xattr.listxattr(item), [])
     xattr.setxattr(item, USER_ATTR, USER_VAL, 0)
-    with pytest.raises(EnvironmentError):
+    with pytest.raises(OSError):
         xattr.setxattr(item, USER_ATTR, USER_VAL, XATTR_CREATE)
 
 def test_remove_on_missing_deprecated(any_subject):
     """check deprecated list, set, get operations against an item"""
     item, nofollow = any_subject
     lists_equal(xattr.listxattr(item, nofollow), [])
-    with pytest.raises(EnvironmentError):
+    with pytest.raises(OSError):
         xattr.removexattr(item, USER_ATTR)
 
 def test_set_get_remove_deprecated(subject):
@@ -412,7 +412,7 @@ def test_no_attributes_deprecated(any_subject):
     item, nofollow = any_subject
     lists_equal(xattr.listxattr(item, True), [])
     tuples_equal(xattr.get_all(item, True), [])
-    with pytest.raises(EnvironmentError):
+    with pytest.raises(OSError):
         xattr.getxattr(item, USER_ATTR, True)
 
 def test_no_attributes(any_subject):
@@ -424,7 +424,7 @@ def test_no_attributes(any_subject):
     tuples_equal(xattr.get_all(item, nofollow=nofollow), [])
     assert xattr.get_all(item, nofollow=nofollow,
                          namespace=NAMESPACE) == []
-    with pytest.raises(EnvironmentError):
+    with pytest.raises(OSError):
         xattr.get(item, USER_NN, nofollow=nofollow,
                   namespace=NAMESPACE)
 
@@ -454,12 +454,12 @@ def test_binary_payload(subject):
 @NOT_MACOSX
 def test_symlinks_user_fail(testdir, use_dangling):
     _, sname = get_symlink(testdir, dangling=use_dangling)
-    with pytest.raises(IOError):
+    with pytest.raises(OSError):
         xattr.set(sname, USER_ATTR, USER_VAL, nofollow=True)
-    with pytest.raises(IOError):
+    with pytest.raises(OSError):
         xattr.set(sname, USER_NN, USER_VAL, namespace=NAMESPACE,
                   nofollow=True)
-    with pytest.raises(IOError):
+    with pytest.raises(OSError):
         xattr.setxattr(sname, USER_ATTR, USER_VAL, XATTR_CREATE, True)
 
 @pytest.mark.parametrize(
@@ -514,7 +514,7 @@ def test_wrong_argument_type(call, args):
                    (xattr.removexattr, [USER_ATTR])])
 def test_missing_item(testdir, call, args):
     missing = os.path.join(testdir, "no-such-file")
-    with pytest.raises(EnvironmentError) as excinfo:
+    with pytest.raises(OSError) as excinfo:
         call(missing, *args)
     assert excinfo.value.errno == errno.ENOENT
 
@@ -538,7 +538,7 @@ def test_no_leak_on_missing_item(testdir, call, args, kwargs):
         for _ in range(count):
             try:
                 call(missing, *args, **kwargs)
-            except EnvironmentError:
+            except OSError:
                 failures += 1
         assert failures == count
 

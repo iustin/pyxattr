@@ -359,7 +359,7 @@ static ssize_t _generic_get(buf_getter getter, target_t *tgt,
     if (io_errno != NULL) {            \
         *io_errno = errno;             \
     }                                  \
-    PyErr_SetFromErrno(PyExc_IOError); \
+    PyErr_SetFromErrno(PyExc_OSError); \
     return -1;                         \
   }
 
@@ -557,7 +557,7 @@ static char __get_doc__[] =
     NS_DOC
     ":return: the value of the extended attribute (can contain NULLs)\n"
     ":rtype: bytes\n"
-    ":raises EnvironmentError: caused by any system errors\n"
+    ":raises OSError: caused by any system errors\n"
     "\n"
     ".. versionadded:: 0.4\n"
     NS_CHANGED_DOC
@@ -639,7 +639,7 @@ static char __get_all_doc__[] =
     "   argument was passed, it (and the separator) will be stripped from\n"
     "   the names returned\n"
     ":rtype: list[(bytes, bytes)]\n"
-    ":raises EnvironmentError: caused by any system errors\n"
+    ":raises OSError: caused by any system errors\n"
     "\n"
     ".. note:: Since reading the whole attribute list is not an atomic\n"
     "   operation, it might be possible that attributes are added\n"
@@ -795,7 +795,7 @@ pysetxattr(PyObject *self, PyObject *args)
     free_tgt(&tgt);
 
     if(nret == -1) {
-        res = PyErr_SetFromErrno(PyExc_IOError);
+        res = PyErr_SetFromErrno(PyExc_OSError);
         goto free_arg;
     }
 
@@ -827,7 +827,7 @@ static char __set_doc__[] =
     NOFOLLOW_DOC
     NS_DOC
     ":returns: None\n"
-    ":raises EnvironmentError: caused by any system errors\n"
+    ":raises OSError: caused by any system errors\n"
     "\n"
     ".. versionadded:: 0.4\n"
     NS_CHANGED_DOC
@@ -885,7 +885,7 @@ xattr_set(PyObject *self, PyObject *args, PyObject *keywds)
     free_tgt(&tgt);
 
     if(nret == -1) {
-        res = PyErr_SetFromErrno(PyExc_IOError);
+        res = PyErr_SetFromErrno(PyExc_OSError);
         goto free_arg;
     }
 
@@ -938,7 +938,7 @@ pyremovexattr(PyObject *self, PyObject *args)
     free_tgt(&tgt);
 
     if(nret == -1) {
-        res = PyErr_SetFromErrno(PyExc_IOError);
+        res = PyErr_SetFromErrno(PyExc_OSError);
         goto free_arg;
     }
 
@@ -971,7 +971,7 @@ static char __remove_doc__[] =
     NOFOLLOW_DOC
     NS_DOC
     ":returns: None\n"
-    ":raises EnvironmentError: caused by any system errors\n"
+    ":raises OSError: caused by any system errors\n"
     "\n"
     ".. versionadded:: 0.4\n"
     NS_CHANGED_DOC
@@ -1014,7 +1014,7 @@ xattr_remove(PyObject *self, PyObject *args, PyObject *keywds)
     free_tgt(&tgt);
 
     if(nret == -1) {
-        res = PyErr_SetFromErrno(PyExc_IOError);
+        res = PyErr_SetFromErrno(PyExc_OSError);
         goto free_arg;
     }
 
@@ -1118,7 +1118,7 @@ static char __list_doc__[] =
     "    from the names\n"
     "    returned\n"
     ":rtype: list[bytes]\n"
-    ":raises EnvironmentError: caused by any system errors\n"
+    ":raises OSError: caused by any system errors\n"
     "\n"
     ".. versionadded:: 0.4\n"
     NS_CHANGED_DOC
@@ -1238,7 +1238,7 @@ static char __xattr_doc__[] = \
     "\n"
     ".. note:: Most or all errors reported by the system while using\n"
     "   the ``xattr`` library will be reported by raising\n"
-    "   a :exc:`EnvironmentError`; under\n"
+    "   an :exc:`OSError`; under\n"
     "   Linux, the following ``errno`` values are used:\n"
     "\n"
     "   - ``ENODATA`` means that the attribute name is invalid\n"

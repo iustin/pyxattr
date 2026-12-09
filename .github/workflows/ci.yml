@@ -96,7 +96,7 @@ jobs:
           pip install myst-parser
 
       - name: Build the code
-        run: python ./setup.py build_ext -i
+        run: CFLAGS="-O2 -Wall -Werror -Wsign-compare" python ./setup.py build_ext -i
 
       - name: Run tests
         run: python -m pytest tests
@@ -145,7 +145,7 @@ jobs:
             python3-dev python3-pytest python3-setuptools
 
       - name: Build with debug Python
-        run: python3-dbg ./setup.py build_ext -i
+        run: CFLAGS="-Wall -Werror -Wsign-compare" python3-dbg ./setup.py build_ext -i
 
       - name: Run tests with debug Python
         run: python3-dbg -m pytest tests
@@ -159,7 +159,7 @@ jobs:
       - name: Re-build with sanitizers
         run: python3-dbg ./setup.py build_ext -i
         env:
-          CFLAGS: -fsanitize=address,undefined -fno-omit-frame-pointer -O1 -g
+          CFLAGS: -fsanitize=address,undefined -fno-omit-frame-pointer -O1 -g -Wall -Werror -Wsign-compare
           LDFLAGS: -fsanitize=address,undefined
 
       - name: Run tests with sanitizers

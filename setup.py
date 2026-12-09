@@ -27,7 +27,6 @@ setup(name = "pyxattr",
       ext_modules = [Extension("xattr", ["xattr.c"],
                                libraries=libraries,
                                define_macros=macros,
-                               extra_compile_args=["-Wall", "-Werror", "-Wsign-compare"],
                                )],
       python_requires = ">=3.9",
       project_urls={
