@@ -14,24 +14,25 @@
 * Portability: use the Linux xattr functions on any OS based on GNU
   libc (e.g. GNU/Hurd), not just Linux itself (PR #50, contributed by
   Pino Toscano).
-* Documentation: switch the Markdown parser from the unmaintained
-  `recommonmark` to `myst-parser` (issue #43), and fix module
-  docstring examples so they pass `doctest` (now run in CI and via
-  `make module-doctest`).
-* Documentation: use real Python type names in the docstrings
-  (e.g. `bool` instead of `boolean`), which removes the Sphinx warnings
-  in nitpicky mode (issue #27), and enable that mode by default.
+* Documentation:
+  * switch the Markdown parser from the unmaintained `recommonmark` to
+    `myst-parser` (issue #43);
+  * fix the module docstring examples so they pass `doctest` (now run
+    in CI and via `make module-doctest`);
+  * use real Python type names in the docstrings (e.g. `bool` instead
+    of `boolean`), which removes the Sphinx warnings in nitpicky mode
+    (issue #27), and enable that mode by default;
+  * the README example now uses the current functions and shows that
+    names and values are returned as bytes, and the remaining Python 2
+    era wording is gone from the docstrings.
 * Tests: ignore attributes outside the namespace under test, which
   the system can add to every new file (e.g. SELinux labels or default
   ACLs), so the test suite no longer needs `TEST_IGNORE_XATTRS` for
   them (issue #34).
-* Documentation: the README example now uses the current functions
-  and shows that names and values are returned as bytes, and the
-  remaining Python 2 era wording is gone from the docstrings (issue
-  #40).
 * Typing: ship PEP 561 type stubs (`xattr-stubs/__init__.pyi`) so type
   checkers and editors know the signatures and `bytes` return types of
-  all functions and constants (issue #40).
+  all functions and constants. Together with the README example
+  update above, this closes issue #40.
 * Fix a memory leak in `get_all` and `list`: when listing the
   attributes failed (e.g. on a missing file, a dangling symlink or a
   permission error), the buffer for the attribute names (at least 1 KiB)
@@ -47,7 +48,8 @@
   unchecked for some filesystems, e.g. 9p), the names were read past
   the end of the returned data, possibly past the end of the buffer,
   and heap memory of the calling process could end up in the returned
-  names. The list is now always terminated after the returned data.
+  names. A list whose last name is not terminated now gets the
+  terminator added after the returned data.
 
 ## Version 0.8.2
 
