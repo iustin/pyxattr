@@ -29,6 +29,9 @@
   and shows that names and values are returned as bytes, and the
   remaining Python 2 era wording is gone from the docstrings (issue
   #40).
+* Typing: ship PEP 561 type stubs (`xattr-stubs/__init__.pyi`) so type
+  checkers and editors know the signatures and `bytes` return types of
+  all functions and constants (issue #40).
 * Fix a memory leak in `get_all` and `list`: when listing the
   attributes failed (e.g. on a missing file, a dangling symlink or a
   permission error), the buffer for the attribute names (at least 1 KiB)
