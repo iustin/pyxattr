@@ -38,18 +38,21 @@ manually (offline, I mean). Basically, once GitHub workflows are fine:
   update as needed.
 - Ensure that `setup.py` has the right Python versions listed (bit me
   more than once).
-- Update the `NEWS.md` file is up to date (contents), and use the
+- Ensure that the `NEWS.md` file is up to date (contents), and use the
   right date.
 - Check that the generated documentation (`make doc`) looks right.
 
-Then run these steps:
+Building and verifying a release (`make distcheck`) runs offline and
+needs `fakeroot`, `build` (Debian's `python3-build`), `setuptools`
+(>= 77), `sphinx`, `myst-parser`, `pytest`, and `mypy`. Run these
+steps:
 
 ```
 $ make clean
 $ make distcheck # this leaves things in dist/
 $ git tag -m 'Release pyxattr-0.0.1' --sign v0.0.1
+$ python3 -m twine upload dist/pyxattr-0.0.1.tar.gz
 $ gpg --sign -b -a dist/pyxattr-0.0.1.tar.gz
-$ python3 -m twine upload dist/*
 ```
 
 Separately:

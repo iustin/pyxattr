@@ -17,7 +17,10 @@ on:
 
 name: CI
 
-permissions: # added using https://github.com/step-security/secure-repo
+# Nothing in this workflow writes to the repository; don't give the
+# token (and the third-party code that runs with it) more than read
+# access, whatever the repository default is.
+permissions:
   contents: read
 
 jobs:
@@ -26,9 +29,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        os: [ubuntu-24.04]
+        os: [ubuntu-latest]
         python-version:
-          - "3.9"
           - "3.10"
           - "3.11"
           - "3.12"
@@ -38,6 +40,12 @@ jobs:
           - "pypy-3.10"
           - "pypy-3.11"
         include:
+          # actions/setup-python has no Python 3.9 for the latest
+          # Ubuntu image, so test it on the older one. The
+          # ubuntu-24.04 image will be retired eventually, at which
+          # point this entry needs to go.
+          - os: ubuntu-24.04
+            python-version: "3.9"
           # macOS (Apple Silicon) runs a subset of the versions.
           - os: macos-26
             python-version: "3.10"
@@ -93,8 +101,8 @@ jobs:
       - name: Run tests
         run: python -m pytest tests
 
-      - name: Run doctests
-        run: python -c 'import doctest; import xattr; doctest.testmod(m=xattr)'
+      - name: Run module doctests
+        run: python -c 'import doctest, sys, xattr; sys.exit(doctest.testmod(m=xattr).failed)'
 
       - name: Cleanup
         run: make clean
@@ -112,7 +120,7 @@ jobs:
           #directory: ./coverage/reports/
           #flags: unittests
           #env_vars: OS,PYTHON
-          name: codecov-python-${{ matrix.python-version }}
+          name: codecov-${{ matrix.os }}-python-${{ matrix.python-version }}
           token: ${{ secrets.CODECOV_TOKEN }}
           #fail_ci_if_error: true
           #verbose: true
@@ -120,9 +128,53 @@ jobs:
       - name: Build documentation
         run: make doc
 
+  debug-sanitizers:
+    # The debug build of Python checks the C API contracts (e.g. no
+    # call with an exception pending) and enables the module's own
+    # assertions; the sanitizers catch memory errors in the module.
+    name: Debug Python and sanitizers
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -yy --no-install-recommends python3-dbg \
+            python3-dev python3-pytest python3-setuptools
+
+      - name: Build with debug Python
+        run: python3-dbg ./setup.py build_ext -i
+
+      - name: Run tests with debug Python
+        run: python3-dbg -m pytest tests
+
+      - name: Run doctests with debug Python
+        run: python3-dbg -c 'import doctest, sys, xattr; sys.exit(doctest.testmod(m=xattr).failed)'
+
+      - name: Cleanup
+        run: make clean
+
+      - name: Re-build with sanitizers
+        run: python3-dbg ./setup.py build_ext -i
+        env:
+          CFLAGS: -fsanitize=address,undefined -fno-omit-frame-pointer -O1 -g
+          LDFLAGS: -fsanitize=address,undefined
+
+      - name: Run tests with sanitizers
+        run: |
+          # Python itself isn't built with ASan, so load its runtime first.
+          LD_PRELOAD="$(gcc -print-file-name=libasan.so)" python3-dbg -m pytest tests
+        env:
+          ASAN_OPTIONS: detect_leaks=0:halt_on_error=1
+          UBSAN_OPTIONS: print_stacktrace=1:halt_on_error=1
+          # Let ASan see Python's own allocations too.
+          PYTHONMALLOC: malloc
+
   typing:
     name: Type stubs
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -155,16 +207,19 @@ jobs:
 
   tests:
     name: Tests
-    needs: [build, typing]
+    needs: [build, debug-sanitizers, typing]
     if: always()
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     steps:
-      - name: Check build and typing jobs
+      - name: Check build, debug-sanitizers, and typing jobs
         env:
           BUILD_RESULT: ${{ needs.build.result }}
+          DEBUG_RESULT: ${{ needs.debug-sanitizers.result }}
           TYPING_RESULT: ${{ needs.typing.result }}
         run: |
-          if [ "$BUILD_RESULT" != "success" ] || [ "$TYPING_RESULT" != "success" ]; then
-            echo "Required CI jobs did not succeed (build: $BUILD_RESULT, typing: $TYPING_RESULT)"
+          if [ "$BUILD_RESULT" != "success" ] || \
+             [ "$DEBUG_RESULT" != "success" ] || \
+             [ "$TYPING_RESULT" != "success" ]; then
+            echo "Required CI jobs did not succeed (build: $BUILD_RESULT, debug-sanitizers: $DEBUG_RESULT, typing: $TYPING_RESULT)"
             exit 1
           fi
