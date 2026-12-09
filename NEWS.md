@@ -38,6 +38,9 @@
   was never freed. A long-running process calling these functions
   repeatedly on such paths would slowly grow its memory use. The
   deprecated `listxattr` was not affected.
+* Fix a reference leak in `set` and `remove`: when building the full
+  attribute name from the namespace failed (in practice only when out of
+  memory), the path argument was never released.
 * Fix a heap buffer over-read in `list`, `get_all` and the deprecated
   `listxattr`: if a filesystem returned an attribute name list whose
   last name was not NUL-terminated (the kernel passes this through

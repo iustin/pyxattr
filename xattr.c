@@ -872,6 +872,7 @@ xattr_set(PyObject *self, PyObject *args, PyObject *keywds)
     }
 
     if(merge_ns(ns, attrname, &full_name, &newname) < 0) {
+        free_tgt(&tgt);
         res = NULL;
         goto free_arg;
     }
@@ -1000,6 +1001,7 @@ xattr_remove(PyObject *self, PyObject *args, PyObject *keywds)
     }
 
     if(merge_ns(ns, attrname, &full_name, &name_buf) < 0) {
+        free_tgt(&tgt);
         res = NULL;
         goto free_arg;
     }
