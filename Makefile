@@ -1,6 +1,8 @@
 PYTHON        = python3
 SPHINXOPTS    = -W
 SPHINXBUILD   = $(PYTHON) -m sphinx
+MYPY          = $(PYTHON) -m mypy
+STUBTEST      = $(PYTHON) -m mypy.stubtest
 DOCDIR        = doc
 DOCHTML       = $(DOCDIR)/html
 DOCTREES      = $(DOCDIR)/doctrees
@@ -60,6 +62,12 @@ fast-test:
 module-doctest: $(MODNAME)
 	python3 -c 'import doctest; import xattr; doctest.testmod(m=xattr)'
 
+typing-test: $(MODNAME)
+	$(PYTHON) -c 'import ast; ast.parse(open("xattr-stubs/__init__.pyi").read(), feature_version=(3, 9))'
+	PYTHONPATH=. $(STUBTEST) xattr
+	$(MYPY) --cache-dir=/dev/null --strict --warn-unused-ignores --python-version 3.10 tests/typing_check.py
+	$(MYPY) --cache-dir=/dev/null --strict --warn-unused-ignores tests/typing_check.py
+
 benchmark: $(MODNAME)
 	@set -e; \
 	TESTFILE=`mktemp`;\
@@ -91,4 +99,4 @@ clean:
 	rm -f *.so
 	rm -rf build
 
-.PHONY: doc test fast-test clean dist distcheck coverage
+.PHONY: doc test fast-test module-doctest typing-test clean dist distcheck coverage
