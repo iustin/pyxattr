@@ -120,17 +120,48 @@ jobs:
       - name: Build documentation
         run: make doc
 
+  typing:
+    name: Type stubs
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Install package and mypy
+        run: |
+          pip install . mypy
+
+      - name: Verify stub syntax for Python 3.9
+        run: python -c 'import ast; ast.parse(open("xattr-stubs/__init__.pyi").read(), feature_version=(3, 9))'
+
+      - name: Verify stubs against compiled module (stubtest)
+        working-directory: /tmp
+        run: python -m mypy.stubtest xattr
+
+      - name: Type-check usage with mypy (from installed site-packages)
+        working-directory: /tmp
+        run: |
+          cp "$GITHUB_WORKSPACE/tests/typing_check.py" /tmp/typing_check.py
+          python -m mypy --no-incremental --strict --warn-unused-ignores --python-version 3.10 /tmp/typing_check.py
+          python -m mypy --no-incremental --strict --warn-unused-ignores /tmp/typing_check.py
+
   tests:
     name: Tests
-    needs: [build]
+    needs: [build, typing]
     if: always()
     runs-on: ubuntu-24.04
     steps:
-      - name: Check build and test matrix
+      - name: Check build and typing jobs
         env:
           BUILD_RESULT: ${{ needs.build.result }}
+          TYPING_RESULT: ${{ needs.typing.result }}
         run: |
-          if [ "$BUILD_RESULT" != "success" ]; then
-            echo "Build and test matrix did not succeed (result: $BUILD_RESULT)"
+          if [ "$BUILD_RESULT" != "success" ] || [ "$TYPING_RESULT" != "success" ]; then
+            echo "Required CI jobs did not succeed (build: $BUILD_RESULT, typing: $TYPING_RESULT)"
             exit 1
           fi
