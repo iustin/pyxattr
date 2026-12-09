@@ -134,7 +134,7 @@ jobs:
 
       - name: Install package and mypy
         run: |
-          pip install . mypy
+          pip install . mypy "setuptools>=77"
 
       - name: Verify stub syntax for Python 3.9
         run: python -c 'import ast; ast.parse(open("xattr-stubs/__init__.pyi").read(), feature_version=(3, 9))'
@@ -149,6 +149,9 @@ jobs:
           cp "$GITHUB_WORKSPACE/tests/typing_check.py" /tmp/typing_check.py
           python -m mypy --no-incremental --strict --warn-unused-ignores --python-version 3.10 /tmp/typing_check.py
           python -m mypy --no-incremental --strict --warn-unused-ignores /tmp/typing_check.py
+
+      - name: Verify Makefile typing-test target
+        run: make typing-test PYTHON=python
 
   tests:
     name: Tests
