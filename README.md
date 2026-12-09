@@ -29,7 +29,7 @@ pyxattr could be used.
 To build the module from source, you will need both a Python
 development environment/libraries and the C compiler, plus the
 setuptools tool installed, and for building the documentation you need
-to have Sphinx installed. The exact list of dependencies depends on
+to have `sphinx` and `myst-parser` installed. The exact list of dependencies depends on
 the operating system/distribution, but should be something along the
 lines of `python3-devel` (RedHat), `python3-all-dev` (Debian), etc.
 

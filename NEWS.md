@@ -5,12 +5,15 @@
 * Python 3.7 and 3.8 are no longer supported, the minimum version is
   now 3.9 (for 3.7 and 3.8, use the 0.8.x releases). Python 3.15 and
   PyPy 3.11 are now tested, while PyPy 3.7 to 3.9 no longer are.
-* Packaging: add a `pyproject.toml`, so that pip and distribution
+* Packaging and CI: add a `pyproject.toml`, so that pip and distribution
   tools (e.g. Debian's pybuild) use the standard build interface instead
   of the deprecated `setup.py install`. The license is now given as the
   SPDX expression `LGPL-2.1-or-later` (PEP 639, which needs setuptools
   77 or later to build) instead of the deprecated license classifier,
-  and the obsolete distutils fallback and `bdist_rpm` settings are gone.
+  `make dist` now uses `python3 -m build --sdist --no-isolation`, and
+  the obsolete distutils fallback and `bdist_rpm` settings are gone. CI
+  also now tests with a debug build of Python and AddressSanitizer /
+  UndefinedBehaviorSanitizer.
 * Portability: use the Linux xattr functions on any OS based on GNU
   libc (e.g. GNU/Hurd), not just Linux itself (PR #50, contributed by
   Pino Toscano).
@@ -18,7 +21,7 @@
   * switch the Markdown parser from the unmaintained `recommonmark` to
     `myst-parser` (issue #43);
   * fix the module docstring examples so they pass `doctest` (now run
-    in CI and via `make module-doctest`);
+    in CI and via `make module-doctests`);
   * use real Python type names in the docstrings (e.g. `bool` instead
     of `boolean`), which removes the Sphinx warnings in nitpicky mode
     (issue #27), and enable that mode by default;

@@ -12,5 +12,5 @@ not a guarantee.
 Optionally, you can encrypt the email with my GPG key, see for details
 <https://k1024.org/contact/>.
 
-Alternatively, you can use the GitHub "Private vulnerability
-reporting" functionality (but note this is beta).
+Alternatively, you can use GitHub's private vulnerability reporting
+("Report a vulnerability" on the repository's Security tab).
