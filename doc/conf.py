@@ -257,3 +257,31 @@ texinfo_documents = [
 #texinfo_show_urls = 'footnote'
 
 autodoc_member_order = 'alphabetical'
+
+
+def _strip_external_images(app, doctree):
+    """Strip external images (e.g. README badges) so built docs work offline."""
+    from docutils import nodes
+
+    for image in list(doctree.findall(nodes.image)):
+        if not image.get('uri', '').startswith(('http://', 'https://')):
+            continue
+        parent = image.parent
+        if isinstance(parent, nodes.reference) and len(parent.children) == 1:
+            container = parent.parent
+            container.remove(parent)
+        else:
+            container = parent
+            container.remove(image)
+        if (
+            isinstance(container, nodes.paragraph)
+            and container.parent is not None
+            and all(isinstance(c, nodes.Text) and not str(c).strip()
+                    for c in container.children)
+        ):
+            container.parent.remove(container)
+
+
+def setup(app):
+    app.connect('doctree-read', _strip_external_images)
+    return {'parallel_read_safe': True, 'parallel_write_safe': True}
