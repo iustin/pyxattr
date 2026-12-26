@@ -37,8 +37,10 @@ jobs:
           - "3.13"
           - "3.14"
           - "3.15"
+          - "3.16"
           - "pypy-3.10"
           - "pypy-3.11"
+          - "pypy-3.12"
         include:
           # actions/setup-python has no Python 3.9 for the latest
           # Ubuntu image, so test it on the older one. The
@@ -60,9 +62,13 @@ jobs:
           - os: macos-26
             python-version: "3.15"
           - os: macos-26
+            python-version: "3.16"
+          - os: macos-26
             python-version: "pypy-3.10"
           - os: macos-26
             python-version: "pypy-3.11"
+          - os: macos-26
+            python-version: "pypy-3.12"
       fail-fast: false
 
     steps:
